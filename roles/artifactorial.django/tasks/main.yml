@@ -1,0 +1,122 @@
+---
+- name: Ensure dependencies are installed.
+  apt:
+    name:
+    - ca-certificates
+    - git
+    - gunicorn3
+    - logrotate
+    - nginx
+    - python3-django
+    - python3-psycopg2
+    state: installed
+
+- name: Ensure local artifactorial group exists.
+  group:
+    name: artifactorial
+    state: present
+
+- name: Ensure local artifactorial user exists.
+  user:
+    name: artifactorial
+    group: artifactorial
+    state: present
+
+- name: Create Artifactorial base folder and set attributes.
+  file:
+    path: "{{ artifactorial_install_dir }}"
+    state: directory
+    owner: root
+    group: root
+    recurse: yes
+
+- name: Create Artifactorial uploads folder and set attributes.
+  file:
+    path: "{{ artifactorial_uploads_dir }}"
+    state: directory
+    owner: artifactorial
+    group: artifactorial
+    recurse: yes
+
+- name: Create Artifactorial runtime folder and set attributes.
+  file:
+    path: "{{ artifactorial_run_dir }}"
+    state: directory
+    owner: artifactorial
+    group: artifactorial
+    recurse: yes
+
+- name: Create Artifactorial log folder and set attributes.
+  file:
+    path: "{{ artifactorial_log_dir }}"
+    state: directory
+    owner: artifactorial
+    group: artifactorial
+    recurse: yes
+
+- name: Ensure Artifactorial is cloned and at the required version.
+  git:
+    repo: 'https://code.fairphone.com/gerrit/Infra/artifactorial_django'
+    update: yes
+    track_submodules: no
+    dest: "{{ artifactorial_install_dir }}"
+
+- name: Generate settings.py.
+  template:
+    src: ./templates/settings.py.j2
+    dest: "{{ artifactorial_install_dir }}/artifactorial_django/settings.py"
+
+- name: Trigger Django migrate.
+  become_user: artifactorial
+  django_manage:
+    command: migrate
+    app_path: "{{ artifactorial_install_dir }}"
+
+- name: Trigger Django collectstatic.
+  django_manage:
+    command: collectstatic --noinput
+    app_path: "{{ artifactorial_install_dir }}"
+
+- name: Generate gunicorn systemd service.
+  template:
+    src: ./templates/artifactorial-gunicorn.service.j2
+    dest: /etc/systemd/system/artifactorial-gunicorn.service
+
+- name: Enable gunicorn systemd service and (re)start with current sources and configuration.
+  systemd:
+    daemon_reload: yes
+    enabled: yes
+    state: restarted
+    name: artifactorial-gunicorn
+
+# NOTE: nginx configuration is easier handled here than in a nginx role as the
+# site configuration is rather small and specific.
+- name: Generate nginx configuration.
+  template:
+    src: ./templates/nginx-site-artifactorial.j2
+    dest: /etc/nginx/sites-available/artifactorial
+  register: nginx_site_config
+
+- name: Ensure nginx default site is disabled.
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  register: nginx_default_site
+
+- name: Ensure Artifactorial gunicorn nginx site is enabled.
+  file:
+    src: /etc/nginx/sites-available/artifactorial
+    dest: /etc/nginx/sites-enabled/artifactorial
+    state: link
+  register: nginx_site_enabled
+
+- name: Reload nginx if sites changed.
+  systemd:
+    state: reloaded
+    name: nginx
+  when: nginx_site_config.changed or nginx_default_site.changed or nginx_site_enabled.changed
+
+- name: Ensure logrotate is configured for Artifactorial gunicorn.
+  template:
+    src: ./templates/artifactorial-gunicorn-log.j2
+    dest: /etc/logrotate.d/artifactorial-gunicorn-log

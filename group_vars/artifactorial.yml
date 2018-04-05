@@ -1,0 +1,11 @@
+artifactorial_install_dir: "/srv/artifactorial/web"
+artifactorial_run_dir: "/srv/artifactorial/run"
+artifactorial_uploads_dir: "/srv/artifactorial/uploads"
+artifactorial_log_dir: "/var/log/artifactorial"
+postgresql_databases:
+  - name: artifactorial
+postgresql_users:
+  - name: artifactorial
+    password: "{{ artifactorial_postgresql_password }}"
+    db: artifactorial
+    priv: ALL

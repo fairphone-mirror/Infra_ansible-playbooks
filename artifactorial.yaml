@@ -1,0 +1,8 @@
+---
+- hosts: artifactorial
+  become: yes
+  vars_files:
+  - ../ansible-playbooks-secrets/artifactorial.yaml
+  roles:
+  - geerlingguy.postgresql
+  - artifactorial.django

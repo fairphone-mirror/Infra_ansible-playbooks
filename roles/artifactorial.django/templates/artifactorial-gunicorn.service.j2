@@ -1,0 +1,12 @@
+[Unit]
+Description=Artifactorial gunicorn
+After=network.target
+
+[Service]
+User=artifactorial
+Group=artifactorial
+WorkingDirectory={{ artifactorial_install_dir }}
+ExecStart=/usr/bin/gunicorn3 --workers 3 --log-level INFO --access-logfile "{{ artifactorial_log_dir }}/gunicorn-access.log" --error-logfile "{{ artifactorial_log_dir }}/gunicorn-error.log" --bind unix:{{ artifactorial_run_dir }}/artifactorial.sock artifactorial_django.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

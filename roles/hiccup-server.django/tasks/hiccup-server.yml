@@ -1,0 +1,122 @@
+- name: Ensure dependencies are installed.
+  apt:
+    update_cache: yes
+    name:
+    - git
+    - virtualenv
+    - libffi-dev
+    state: present
+
+- name: Ensure local hiccup group exists.
+  group:
+    name: hiccup
+    state: present
+
+- name: Ensure local hiccup user exists.
+  user:
+    name: hiccup
+    group: hiccup
+    state: present
+  register: hiccup_user
+
+- name: Create Hiccup server folder and set attributes.
+  file:
+    path: "{{ hiccup_srv_dir }}"
+    state: directory
+    owner: root
+    group: hiccup
+    mode: u=rwX,g=rX,o=rX
+    recurse: yes
+
+- name: Create Hiccup settings folder and set attributes.
+  file:
+    path: "{{ hiccup_settings_dir }}"
+    state: directory
+    owner: root
+    group: hiccup
+    mode: u=rwX,g=rX,o=
+    recurse: yes
+
+- name: Create Hiccup virtual environment folder and set attributes.
+  file:
+    path: "{{ hiccup_virtualenv_dir }}"
+    state: directory
+    owner: root
+    group: hiccup
+    mode: u=rwX,g=rwX,o=rX
+    recurse: yes
+
+- name: Create Hiccup static folder and set attributes.
+  file:
+    path: "{{ hiccup_static_dir }}"
+    state: directory
+    owner: hiccup
+    group: hiccup
+    mode: u=rwX,g=,o=
+    recurse: yes
+
+- name: Create Hiccup uploads folder and set attributes.
+  file:
+    path: "{{ hiccup_uploads_dir }}"
+    state: directory
+    owner: hiccup
+    group: hiccup
+    mode: u=rwX,g=,o=
+    recurse: yes
+
+- name: Create Hiccup log folder and set attributes.
+  file:
+    path: "{{ hiccup_log_dir }}"
+    state: directory
+    owner: hiccup
+    group: hiccup
+    mode: u=rwX,g=rX,o=
+    recurse: yes
+
+- name: Create virtual environmnent and install Hiccup server Django project in it.
+  become_user: hiccup
+  pip:
+    name: "git+{{ hiccup_server_source }}@{{ hiccup_server_revision }}"
+    state: forcereinstall
+    virtualenv: "{{ hiccup_virtualenv_dir }}"
+    virtualenv_command: virtualenv
+    virtualenv_python: /usr/bin/python3.6
+
+- name: Restrict Hiccup virtual environment directory mode
+  file:
+    path: "{{ hiccup_virtualenv_dir }}"
+    state: directory
+    mode: u=rwX,g=rX,o=rX
+    recurse: yes
+
+- name: Generate local_settings.py.
+  template:
+    src: ./templates/local_settings.py.j2
+    dest: "{{ hiccup_settings_dir }}/local_settings.py"
+    owner: root
+    group: hiccup
+    mode: u=rw,g=r,o=
+
+- name: Trigger Django check deploy.
+  become_user: hiccup
+  command: "{{ hiccup_virtualenv_dir }}/bin/manage.py check --deploy --fail-level WARNING --pythonpath {{ hiccup_settings_dir }} "
+
+- name: Trigger Django migrate.
+  become_user: hiccup
+  command: "{{ hiccup_virtualenv_dir }}/bin/manage.py migrate --pythonpath {{ hiccup_settings_dir }}"
+
+- name: Trigger Django collectstatic.
+  become_user: hiccup
+  command: "{{ hiccup_virtualenv_dir }}/bin/manage.py collectstatic --noinput --pythonpath {{ hiccup_settings_dir }}"
+
+- name: Update Hiccup static directory owner, group and mode
+  file:
+    path: "{{ hiccup_static_dir }}"
+    state: directory
+    owner: root
+    group: www-data
+    mode: u=rwX,g=rX,o=
+    recurse: yes
+
+
+

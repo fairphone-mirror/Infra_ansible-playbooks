@@ -1,0 +1,33 @@
+- name: Ensure nginx is installed.
+  apt:
+    name:
+    - nginx
+    state: present
+
+- name: Generate nginx configuration.
+  template:
+    src: ./templates/nginx-site-hiccup.j2
+    dest: "{{ hiccup_server_nginx_config_path }}"
+    mode: u=rw,g=r,o=r
+  register: nginx_site_config
+
+- name: Ensure nginx default site is disabled.
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  register: nginx_default_site
+
+- name: Ensure Hiccup gunicorn nginx site is enabled.
+  file:
+    src: "{{ hiccup_server_nginx_config_path }}"
+    dest: "{{ hiccup_server_nginx_config_enabled_path }}"
+    mode: u=rw,g=r,o=r
+    state: link
+  register: nginx_site_enabled
+
+- name: Reload nginx if sites changed.
+  systemd:
+    state: reloaded
+    name: nginx
+  when: nginx_site_config.changed or nginx_default_site.changed or nginx_site_enabled.changed
+

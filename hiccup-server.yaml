@@ -1,0 +1,25 @@
+---
+- hosts: hiccup-server
+  tasks:
+  - name: Gather network facts of hiccup server
+    setup:
+      gather_subset:
+        - '!all'
+        - '!any'
+        - network
+
+- hosts: hiccup-server-db
+  become: yes
+  vars_files:
+    - group_vars/hiccup-server-db.yml
+    - ../ansible-playbooks-secrets/hiccup-server.yaml
+  roles:
+    - geerlingguy.postgresql
+
+- hosts: hiccup-server
+  become: yes
+  vars_files:
+    - group_vars/hiccup-server.yml
+    - ../ansible-playbooks-secrets/hiccup-server.yaml
+  roles:
+    - hiccup-server.django

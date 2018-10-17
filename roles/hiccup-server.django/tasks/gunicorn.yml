@@ -1,0 +1,53 @@
+- name: Ensure logrotate is installed.
+  apt:
+    name:
+    - logrotate
+    state: present
+
+- name: Install gunicorn in the virtual environment.
+  pip:
+    name: gunicorn
+    virtualenv: "{{ hiccup_virtualenv_dir }}"
+
+- name: Create Gunicorn config folder and set attributes.
+  file:
+    path: "{{ gunicorn_conf_dir }}"
+    state: directory
+    owner: root
+    group: hiccup
+    mode: u=rwX,g=rX,o=rX
+    recurse: yes
+
+- name: Create Hiccup runtime folder and set attributes.
+  file:
+    path: "{{ hiccup_run_dir }}"
+    state: directory
+    owner: hiccup
+    group: hiccup
+    mode: u=rwX,g=rX,o=rX
+    recurse: yes
+
+- name: Generate gunicorn configuration.
+  template:
+    src: ./templates/hiccup-gunicorn-config.py.j2
+    dest: "{{ gunicorn_conf_dir }}/hiccup-gunicorn-config.py"
+    mode: u=rw,g=r,o=r
+
+- name: Generate gunicorn systemd service.
+  template:
+    src: ./templates/hiccup-gunicorn.service.j2
+    dest: "{{ hiccup_server_gunicorn_systemd_config_path }}"
+    mode: u=rw,g=r,o=r
+
+- name: Enable gunicorn systemd service and (re)start with current sources and configuration.
+  systemd:
+    daemon_reload: yes
+    enabled: yes
+    state: restarted
+    name: hiccup-gunicorn
+
+- name: Ensure logrotate is configured for Hiccup gunicorn.
+  template:
+    src: ./templates/hiccup-gunicorn-log.j2
+    dest: "{{ hiccup_server_gunicorn_logrotate_config_path }}"
+    mode: u=rw,g=r,o=r

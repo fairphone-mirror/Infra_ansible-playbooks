@@ -1,0 +1,12 @@
+[Unit]
+Description=Hiccup server
+After=network.target
+
+[Service]
+User=hiccup
+Group=hiccup
+WorkingDirectory={{ hiccup_run_dir }}
+ExecStart={{ hiccup_virtualenv_dir }}/bin/gunicorn --config "{{ gunicorn_conf_dir }}/hiccup-gunicorn-config.py" hiccup.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

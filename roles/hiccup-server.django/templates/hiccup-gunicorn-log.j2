@@ -1,0 +1,12 @@
+{{ hiccup_log_dir }}/*.log {
+    weekly
+    rotate 12
+    compress
+    delaycompress
+    missingok
+    notifempty
+    postrotate
+        kill -USR1 $(cat {{ hiccup_run_dir }}/gunicorn.pid)
+    endscript
+    sharedscripts
+}

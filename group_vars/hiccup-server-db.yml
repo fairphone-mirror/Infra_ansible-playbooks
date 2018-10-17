@@ -1,0 +1,17 @@
+hiccup_server_host: "{{ hostvars['hiccup-server']['ansible_default_ipv4']['address'] }}"
+postgresql_python_library: python3-psycopg2
+postgresql_global_config_options:
+  - option: listen_addresses
+    value: '*'
+postgresql_hba_entries:
+    - { type: local, database: all, user: postgres, auth_method: peer }
+    - { type: host, database: hiccup, user: hiccup, address: "{{ hiccup_server_host }}/32", auth_method: md5 }
+postgresql_databases:
+  - name: hiccup
+postgresql_users:
+  - name: hiccup
+    password: "{{ hiccup_postgresql_password }}"
+    encrypted: yes
+    db: hiccup
+    priv: ALL
+

@@ -1,0 +1,13 @@
+server {
+    listen 80;
+    server_name _;
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location /static/ {
+        alias {{ hiccup_static_dir }};
+    }
+
+    location / {
+        proxy_pass http://unix:{{ hiccup_run_dir }}/hiccup.sock;
+    }
+}

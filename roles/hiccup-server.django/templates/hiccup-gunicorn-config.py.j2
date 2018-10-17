@@ -1,0 +1,13 @@
+import multiprocessing
+
+loglevel = "info"
+accesslog = "{{ hiccup_log_dir }}/gunicorn-access.log"
+errorlog = "{{ hiccup_log_dir }}/gunicorn-error.log"
+bind = "unix:{{ hiccup_run_dir }}/hiccup.sock"
+pidfile = "{{ hiccup_run_dir }}/gunicorn.pid"
+pythonpath = "{{ hiccup_settings_dir }}"
+
+# Dynamically adjust number of workers
+# See http://docs.gunicorn.org/en/stable/design.html#how-many-workers
+workers = (2 * multiprocessing.cpu_count()) + 1
+

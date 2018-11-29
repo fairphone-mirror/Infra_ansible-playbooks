@@ -1,0 +1,129 @@
+- name: Ensure nginx and python3-openssl is installed.
+  apt:
+    name:
+      - nginx
+      - python3-openssl
+
+- name: Create SSL certs folder and set attributes.
+  file:
+    path: "{{ certs_dir }}"
+    state: directory
+    owner: root
+    group: root
+
+- name: Create SSL csr folder and set attributes.
+  file:
+    path: "{{ csr_dir }}"
+    state: directory
+    owner: root
+    group: root
+
+- name: Create webroot folder for certificate challenge and set attributes.
+  file:
+    path: "{{ webroot_for_cert_challenge }}"
+    state: directory
+    owner: root
+    group: root
+
+- name: Generate a private key for the SSL certificate
+  openssl_privatekey:
+    path: "{{ private_key_path }}"
+    owner: root
+    group: root
+    mode: u=rw,g=,o=
+
+- name: Generate a private key for the acme account
+  openssl_privatekey:
+    path: "{{ acme_account_private_key_path }}"
+    owner: root
+    group: root
+    mode: u=rw,g=,o=
+
+- name: Generate an OpenSSL certificate signing request (CSR)
+  openssl_csr:
+    path: "{{ csr_path }}"
+    privatekey_path: "{{ private_key_path }}"
+    owner: root
+    group: root
+    mode: u=rw,g=,o=
+    common_name: "{{ proxy_server_hostname }}"
+    email_address: "{{ cert_email }}"
+
+- name: Create an ACME certificate challenge.
+  acme_certificate:
+    account_key_src: "{{ acme_account_private_key_path }}"
+    csr: "{{ csr_path }}"
+    dest: "{{ cert_path }}"
+    fullchain_dest: "{{ cert_full_chain_path }}"
+    acme_directory: "{{ acme_directory }}"
+    acme_version: "{{ acme_version }}"
+    terms_agreed: yes
+  register: hiccup_cert_challenge
+
+- name: Create the webroot subfolder for the certificate challenge.
+  file:
+    path: "{{ webroot_for_cert_challenge }}/{{ hiccup_cert_challenge['challenge_data'][proxy_server_hostname]['http-01']['resource'] | dirname }}"
+    state: directory
+    owner: root
+    group: root
+  when: hiccup_cert_challenge is changed
+
+- name: Copy the challenge resource to the respective directory to fulfill the challenge.
+  copy:
+    dest: "{{ webroot_for_cert_challenge }}/{{ hiccup_cert_challenge['challenge_data'][proxy_server_hostname]['http-01']['resource'] }}"
+    content: "{{ hiccup_cert_challenge['challenge_data'][proxy_server_hostname]['http-01']['resource_value'] }}"
+  when: hiccup_cert_challenge is changed
+
+- name: Generate HTTP nginx configuration for certificate challenge.
+  template:
+    src: ./templates/nginx-site-hiccup_http.j2
+    dest: "{{ nginx_http_config_path }}"
+    mode: u=rw,g=r,o=r
+  register: nginx_http_site_config
+
+- name: Ensure Hiccup nginx proxy HTTP site is enabled.
+  file:
+    src: "{{ nginx_http_config_path }}"
+    dest: "{{ nginx_http_config_enabled_path }}"
+    mode: u=rw,g=r,o=r
+    state: link
+  register: nginx_http_site_enabled
+
+- name: Reload nginx if HTTP site changed.
+  systemd:
+    state: reloaded
+    name: nginx
+  when: nginx_http_site_config.changed or nginx_http_site_enabled.changed
+
+- name: Let the challenge be validated and retrieve the cert and intermediate certificate
+  acme_certificate:
+    account_key_src: "{{ acme_account_private_key_path }}"
+    csr: "{{ csr_path }}"
+    dest: "{{ cert_path }}"
+    fullchain_dest: "{{ cert_full_chain_path }}"
+    chain_dest: "{{ root_ca_cert_with_intermediates_path }}"
+    acme_directory: "{{ acme_directory }}"
+    acme_version: "{{ acme_version }}"
+    data: "{{ hiccup_cert_challenge }}"
+
+- name: Generate the HTTPS nginx configuration.
+  template:
+    src: ./templates/nginx-site-hiccup_https.j2
+    dest: "{{ nginx_https_config_path }}"
+    mode: u=rw,g=r,o=r
+  register: nginx_https_site_config
+
+- name: Ensure Hiccup nginx proxy HTTPS site is enabled.
+  file:
+    src: "{{ nginx_https_config_path }}"
+    dest: "{{ nginx_https_config_enabled_path }}"
+    mode: u=rw,g=r,o=r
+    state: link
+  register: nginx_https_site_enabled
+
+- name: Reload nginx if sites changed.
+  systemd:
+    state: reloaded
+    name: nginx
+  when: nginx_https_site_config.changed or nginx_https_site_enabled.changed
+

@@ -1,0 +1,16 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{ proxy_server_hostname }};
+
+    location ^~ /.well-known {
+        allow all;
+        alias "{{ webroot_for_cert_challenge }}/.well-known/";
+        default_type "text/plain";
+        try_files $uri =404;
+      }
+
+    # Redirect all HTTP requests to HTTPS with a 301 Moved Permanently response.
+    return 301 https://$host$request_uri;
+}
+

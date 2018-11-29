@@ -1,0 +1,3 @@
+proxy_server_hostname: "hiccup.fairphone.software"
+acme_directory: "https://acme-staging-v02.api.letsencrypt.org/directory"
+

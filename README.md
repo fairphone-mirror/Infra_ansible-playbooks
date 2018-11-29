@@ -14,6 +14,41 @@ To use the playbooks install the `ansible` package:
     $ sudo apt install ansible
 
 
+## Hiccup server proxy deployment
+
+The Hiccup server runs behind a proxy that is taking care of the SSL of the
+requests. All requests arrive at the proxy and are then forwarded to the
+actual Hiccup server which handles only HTTP requests. The playbook takes
+care of the certificate generation using letsencrypt and configures the
+nginx proxy server.
+
+To deploy the proxy, ansible connects to both the proxy and the Hiccup
+server, but the connection to the Hiccup server is only used to gather
+network facts about it.
+
+To run the playbook execute:
+
+    $ ansible-playbook hiccup-server-proxy.yaml -i inventories/hiccup-server-proxy.ini
+
+By default, this would attempt to connect to the servers using your current
+user. If a different user has the credentials for accessing the servers, you
+can specify it using the `-u 'REMOTE_USER'` option.
+
+### Staging proxy server
+
+A staging server is currently running on `ag.fairphone.com`, its public domain
+name is `hiccup.fairphone.software`. By default, it uses the
+[staging environment](https://letsencrypt.org/docs/staging-environment/) of
+letsencrypt so it does not run into rate limits on certificate issue and
+renewal.
+
+To deploy it, it is only necessary to use the staging inventory file and to
+override some of the default variables for the `hiccup-server-proxy` playbook:
+
+    $ ansible-playbook hiccup-server-proxy.yaml \
+        -i staging/inventories/hiccup-server-proxy.ini \
+        -e @staging/group_vars/hiccup-server-proxy.yml
+
 ## Hiccup server deployment
 
 For deploying the Hiccup server, two machines will be configured: One for

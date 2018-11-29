@@ -1,0 +1,23 @@
+proxy_server_hostname: "api.fairphone.software"
+cert_email: "softwareteam@fairphone.com"
+
+hiccup_server_host: "http://{{ hostvars['hiccup-server']['ansible_default_ipv4']['address'] }}:80"
+nginx_http_config_path: "/etc/nginx/sites-available/hiccup_http"
+nginx_https_config_path: "/etc/nginx/sites-available/hiccup_https"
+nginx_http_config_enabled_path: "/etc/nginx/sites-enabled/hiccup_http"
+nginx_https_config_enabled_path: "/etc/nginx/sites-enabled/hiccup_https"
+access_log_path: "/var/log/nginx/{{ proxy_server_hostname }}.access.log"
+error_log_path: "/var/log/nginx/{{ proxy_server_hostname }}.error.log"
+
+acme_directory: "https://acme-v02.api.letsencrypt.org/directory"
+acme_version: 2
+csr_dir: "/etc/letsencrypt/csr/{{ proxy_server_hostname }}"
+csr_path: "{{ csr_dir }}/csr.pem"
+webroot_for_cert_challenge: "/srv/acme/hiccup"
+certs_dir: "/etc/letsencrypt/live/{{ proxy_server_hostname }}"
+private_key_path: "{{ certs_dir }}/privkey.pem"
+acme_account_private_key_path: "{{ certs_dir }}/acme_account_key.pem"
+cert_path: "{{ certs_dir }}/cert.pem"
+cert_full_chain_path: "{{ certs_dir }}/fullchain.pem"
+root_ca_cert_with_intermediates_path: "{{ certs_dir }}/chain.pem"
+

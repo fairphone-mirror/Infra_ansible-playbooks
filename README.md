@@ -75,10 +75,11 @@ if you would want to run the playbook but checkout Hiccup server code from
 ### Staging server
 
 To deploy the Hiccup server in the container running on the staging server
-`ag.fairphone.com`, use the staging inventory file:
+`ag.fairphone.com`, use the staging inventory file and the staging vars file:
 
     $ ansible-playbook hiccup-server.yaml \
         -i staging/inventories/hiccup-server.ini \
+        -e @staging/group_vars/hiccup-server.yml \
         --ask-vault-pass
 
 ### Testing

@@ -1,0 +1,2 @@
+socialaccount_google_client_id: "{{ socialaccount_google_client_id_staging }}"
+socialaccount_google_secret: "{{ socialaccount_google_secret_staging }}"

@@ -58,6 +58,7 @@
     acme_directory: "{{ acme_directory }}"
     acme_version: "{{ acme_version }}"
     terms_agreed: yes
+    remaining_days: 20
   register: hiccup_cert_challenge
 
 - name: Create the webroot subfolder for the certificate challenge.
@@ -105,6 +106,7 @@
     acme_directory: "{{ acme_directory }}"
     acme_version: "{{ acme_version }}"
     data: "{{ hiccup_cert_challenge }}"
+    remaining_days: 20
 
 - name: Generate the HTTPS nginx configuration.
   template:

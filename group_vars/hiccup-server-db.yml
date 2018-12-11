@@ -8,6 +8,8 @@ postgresql_hba_entries:
     - { type: host, database: hiccup, user: hiccup, address: "{{ hiccup_server_host }}/32", auth_method: md5 }
 postgresql_databases:
   - name: hiccup
+    lc_collate: en_GB.UTF-8
+    lc_ctype: en_GB.UTF-8
 postgresql_users:
   - name: hiccup
     password: "{{ hiccup_postgresql_password }}"

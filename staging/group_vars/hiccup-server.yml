@@ -1,2 +1,6 @@
+# This overrides the default (production) secrets values with the values for
+# the staging server
 socialaccount_google_client_id: "{{ socialaccount_google_client_id_staging }}"
 socialaccount_google_secret: "{{ socialaccount_google_secret_staging }}"
+hiccup_django_secret_key: "{{ hiccup_django_secret_key_staging }}"
+hiccup_postgresql_password: "{{ hiccup_postgresql_password_staging }}"

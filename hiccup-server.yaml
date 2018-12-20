@@ -12,6 +12,10 @@
   become: yes
   vars_files:
     - group_vars/hiccup-server-db.yml
+    # This file contains the values for `hiccup_django_secret_key`,
+    # `hiccup_postgresql_password`, `socialaccount_google_client_id`,
+    # `socialaccount_google_secret` for both the production and the
+    # staging server
     - ../ansible-playbooks-secrets/hiccup-server.yaml
   roles:
     - geerlingguy.postgresql

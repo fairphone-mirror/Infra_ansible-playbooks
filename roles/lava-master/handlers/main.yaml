@@ -1,0 +1,36 @@
+---
+
+- name: restart apache
+  systemd:
+    name: apache2
+    state: restarted
+
+- name: restart lava-publisher
+  systemd:
+    name: lava-publisher
+    state: restarted
+  listen: "restart LAVA services"
+
+- name: restart lava-logs
+  systemd:
+    name: lava-logs
+    state: restarted
+  listen: "restart LAVA services"
+
+- name: restart lava-master
+  systemd:
+    name: lava-master
+    state: restarted
+  listen: "restart LAVA services"
+
+- name: restart lava-coordinator
+  systemd:
+    name: lava-coordinator
+    state: restarted
+  listen: "restart LAVA services"
+
+- name: restart lava-server-gunicorn
+  systemd:
+    name: lava-server-gunicorn
+    state: restarted
+  listen: "restart LAVA services"

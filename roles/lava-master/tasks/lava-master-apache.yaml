@@ -1,0 +1,50 @@
+- name: Ensure Apache2 default site is disabled.
+  command: a2dissite 000-default
+  args:
+    removes: "{{ apache_conf_dir }}/sites-enabled/000-default.conf"
+  notify: restart apache
+
+- name: Ensure proxy Apache module is enabled.
+  apache2_module:
+    name: proxy
+    state: present
+  notify: restart apache
+
+- name: Ensure proxy_http Apache module is enabled.
+  apache2_module:
+    name: proxy_http
+    state: present
+  notify: restart apache
+
+# Apache modules "expires" and "headers" are required with LAVA 2019.2.
+# They are used to improve browser caching for LAVA.
+- name: Ensure expires Apache module is enabled.
+  apache2_module:
+    name: expires
+    state: present
+  notify: restart apache
+
+- name: Ensure headers Apache module is enabled.
+  apache2_module:
+    name: headers
+    state: present
+  notify: restart apache
+
+- name: Deploy Apache LAVA site config.
+  template:
+    src: ./templates/apache-site-lava-server.conf.j2
+    dest: "{{ apache_conf_dir }}/sites-available/{{ apache_lava_site_config_name }}"
+    mode: u=rw,g=r,o=r
+  notify: restart apache
+
+- name: Ensure Apache LAVA site is enabled.
+  file:
+    src: "{{ apache_conf_dir }}/sites-available/{{ apache_lava_site_config_name }}"
+    dest: "{{ apache_conf_dir }}/sites-enabled/{{ apache_lava_site_config_name }}"
+    state: link
+  notify: restart apache
+
+- name: Ensure Apache is running.
+  systemd:
+    state: started
+    name: apache2

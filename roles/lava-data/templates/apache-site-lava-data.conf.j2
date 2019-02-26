@@ -1,0 +1,6 @@
+<VirtualHost *:{{ lava_data_http_port }}>
+    DocumentRoot {{ apache_lava_document_root }}
+
+    ErrorLog ${APACHE_LOG_DIR}/lava-data-error.log
+    CustomLog ${APACHE_LOG_DIR}/lava-data-access.log combined
+</VirtualHost>

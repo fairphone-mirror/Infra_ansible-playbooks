@@ -1,0 +1,9 @@
+---
+- hosts: lava-data
+  become: yes
+  roles:
+    - lava-data
+  vars_files:
+    - group_vars/lava-common.yaml
+    - group_vars/lava-device-types.yaml
+    - group_vars/lava-data.yaml

@@ -1,0 +1,22 @@
+apache_conf_dir: "/etc/apache2"
+apache_lava_site_config_name: "lava-data.conf"
+
+lava_data_http_port: 8080
+lava_www_srv_ports:
+  - "{{ lava_srv_http_port }}"
+  - "{{ lava_data_http_port }}"
+
+# Document root for the Apache site. This will symlink to lava_srv_data_root.
+apache_lava_document_root: "/var/www/lava-data"
+# Root path for LAVA data server.
+lava_srv_data_root: "/srv/lava-data"
+# Android-specific third party test packages.
+lava_data_android_dir: "{{ lava_srv_data_root }}/android"
+# Device-type-specific data.
+lava_data_device_type_dir: "{{ lava_srv_data_root }}/{{ device_type }}"
+# Images for device deployment.
+lava_data_images_device_type_dir: "{{ lava_data_device_type_dir }}/images/rel"
+# OTA images.
+lava_data_otas_device_type_dir: "{{ lava_data_device_type_dir }}/otas/rel"
+# Images required for test automation (prepared userdata images).
+lava_data_automation_device_type_dir: "{{ lava_data_device_type_dir }}/automation"

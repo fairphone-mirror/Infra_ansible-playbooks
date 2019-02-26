@@ -1,0 +1,34 @@
+- name: Deploy LAVA data host Apache config.
+  template:
+    src: ./templates/apache-site-lava-data.conf.j2
+    dest: "{{ apache_conf_dir }}/sites-available/{{ apache_lava_site_config_name }}"
+    mode: u=rw,g=r,o=r
+  notify: restart apache
+
+- name: Deploy Apache ports config.
+  template:
+    src: ./templates/apache-ports.conf.j2
+    dest: "{{ apache_conf_dir }}/ports.conf"
+    mode: u=rw,g=r,o=r
+  notify: restart apache
+
+- name: Create Apache document root symlink.
+  file:
+    src: "{{ lava_srv_data_root }}"
+    dest: "{{ apache_lava_document_root }}"
+    state: link
+    owner: root
+    group: root
+  notify: restart apache
+
+- name: Ensure Apache LAVA data site is enabled.
+  file:
+    src: "{{ apache_conf_dir }}/sites-available/{{ apache_lava_site_config_name }}"
+    dest: "{{ apache_conf_dir }}/sites-enabled/{{ apache_lava_site_config_name }}"
+    state: link
+  notify: restart apache
+
+- name: Ensure Apache is running.
+  systemd:
+    state: started
+    name: apache2

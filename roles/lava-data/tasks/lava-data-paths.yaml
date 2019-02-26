@@ -1,0 +1,45 @@
+# Create folder structure that stores files for test deployment and execution.
+# Both, LAVA device deployment and test actions will access these files via a
+# local web server.
+
+- name: Create Android data dir.
+  file:
+    path: "{{ lava_data_android_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwX,g=rX,o=rX
+    recurse: yes
+
+- name: Create images data dir per device type.
+  vars:
+    device_type: "{{ item }}"
+  file:
+    path: "{{ lava_data_images_device_type_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwX,g=rX,o=rX
+  loop: "{{ device_types }}"
+
+- name: Create OTAs data dir per device type type.
+  vars:
+    device_type: "{{ item }}"
+  file:
+    path: "{{ lava_data_otas_device_type_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwX,g=rX,o=rX
+  loop: "{{ device_types }}"
+
+- name: Create automation data dir per device type.
+  vars:
+    device_type: "{{ item }}"
+  file:
+    path: "{{ lava_data_automation_device_type_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwX,g=rX,o=rX
+  loop: "{{ device_types }}"

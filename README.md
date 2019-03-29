@@ -9,10 +9,20 @@ same level as the `ansible playbooks` repository in your directory tree:
 
     $ git clone ssh://$USER@review.fairphone.software:29418/Infra/ansible-playbooks-secrets
 
-To use the playbooks install the `ansible` package:
+To use the playbooks install the `ansible` pip package.
 
-    $ sudo apt install ansible
+    $ virtualenv .venv/ansible -p python3
+    $ source .venv/ansible/bin/activate
+    $ pip3 install -r requirements.txt
 
+## Development
+
+Run the Ansible linter on changed playbooks before submitting patches. Besides
+basic validation checks, it also checks for best practices for Ansible playbook
+development.
+
+    $ pip3 install -r requirements-dev.txt
+    $ ansible-lint <playbook-name.yaml>
 
 ## Hiccup server proxy deployment
 
